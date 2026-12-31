@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>敲背面回覆｜回回 HuiHui</title><link rel="icon" type="image/png" href="/assets/achong-ai.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf7ec;color:#1b2b25;font:17px/1.8 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{background:#102720;padding:18px 20px}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:720px;margin:auto;padding:36px 20px 64px}h1{font-size:32px;line-height:1.25;margin:0 0 6px}h2{font-size:20px;margin:34px 0 8px}p{margin:0 0 10px}ul{margin:0;padding-left:1.3em}li{margin:4px 0}
+.d{color:#5b6b64;font-size:15px}main a{color:#1c7a45}a:focus-visible{outline:3px solid #1c7a45;outline-offset:2px}
+
+main{max-width:560px}h2{font-size:22px}ol{margin:0;padding:0;list-style:none;counter-reset:n}ol li{counter-increment:n;position:relative;margin:0;padding:14px 0 14px 46px;border-top:1px solid #ddd6c3}
+ol li:before{content:counter(n);position:absolute;left:0;top:14px;width:30px;height:30px;border-radius:50%;background:#102720;color:#fff;font-weight:700;font-size:15px;line-height:30px;text-align:center}ol li p{margin:0}
+.q{display:block;color:#5b6b64;font-size:15px}.cp{display:flex;gap:10px;align-items:center;margin-top:8px}code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff;border:1px solid #cfc7b2;border-radius:8px;padding:10px 12px;font:14px/1.4 ui-monospace,Menlo,monospace}
+button{flex:none;border:0;border-radius:8px;background:#1c7a45;color:#fff;font-family:inherit;font-size:16px;font-weight:700;padding:11px 16px;cursor:pointer}button:focus-visible{outline:3px solid #1c7a45;outline-offset:2px}
+#e{color:#b3261e;font-weight:700}[hidden]{display:none!important}
+</style></head><body><header><a href="/">回回 HuiHui</a></header><main><h1>敲背面回覆</h1><p id="e" role="alert" hidden>連結無效。回 LINE 輸入「敲背面」重新取得。</p>
+<div id="b"><p class="d">iPhone 專用，約 5 分鐘。這頁有你的專用金鑰，別截圖或轉傳。</p>
+<h2>1. 建捷徑</h2><p>打開「捷徑」App，右上角按 ＋，名稱改成「回回」。依序搜尋並加入：</p>
+<ol><li><span class="q">搜尋「拍攝螢幕」</span><p>加入「拍攝螢幕快照」。</p></li>
+<li><span class="q">搜尋「調整影像」</span><p>加入「調整影像大小」，寬度填 <b>900</b>，高度留自動。</p></li>
+<li><span class="q">搜尋「URL 內容」</span><p>加入「取得 URL 內容」，網址貼上：</p><div class="cp"><code id="url"></code><button type="button" data-c="url">複製</button></div></li>
+<li><p>點開這個動作的箭頭：<br>方法選 <b>POST</b><br>標頭加一列，左邊填 <b>Authorization</b>，右邊貼上：</p><div class="cp"><code id="key"></code><button type="button" data-c="key">複製</button></div></li>
+<li><p>同一個動作，要求內文選「<b>檔案</b>」，檔案選「<b>調整大小後的影像</b>」。</p></li>
+<li><span class="q">搜尋「辭典值」</span><p>加入「取得辭典值」，鍵值填 <b>replies</b>。</p></li>
+<li><span class="q">搜尋「從列表」</span><p>加入「從列表中選擇」。</p></li>
+<li><span class="q">搜尋「拷貝到」</span><p>加入「拷貝到剪貼板」。</p></li>
+</ol>
+<h2>2. 設定敲背面</h2><p>設定 → 輔助使用 → 觸控 → 背面輕點 → 點兩下 → 選「回回」。</p>
+<h2>3. 試一次</h2><p>打開 LINE 聊天室，敲兩下背面。跳出詢問都按「永遠允許」。選一個回覆，長按輸入框貼上。</p>
+<h2>換回覆對象</h2><p>回 LINE 對回回輸入「對象」。語氣規則也會一起套用。</p>
+<h2>沒反應</h2><ul><li>先在「捷徑」App 直接點「回回」，看卡在哪一步</li><li>手機殼太厚會敲不到，換點三下也可以</li><li>選單只出現一行字，照那行字做</li></ul></div></main>
+<script>
+const k=location.hash.slice(1),$=i=>document.getElementById(i),ok=/^[0-9a-f]{40}$/.test(k);
+$("url").textContent="https://jcqjuxdfauoogggvmvsb.supabase.co/functions/v1/huihui-line/quick";$("key").textContent="Bearer "+k;
+if(!ok){$("e").hidden=false;$("b").hidden=true}
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{const c=$(b.dataset.c);
+try{await navigator.clipboard.writeText(c.textContent);b.textContent="已複製"}catch{const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="長按複製"}
+setTimeout(()=>b.textContent="複製",2000)});
+</script></body></html>
