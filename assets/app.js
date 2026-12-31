@@ -5,9 +5,9 @@ const scenarios={
  friend:{text:'欸，週末要不要一起吃飯？',tones:['自然隨性','溫柔體貼','幽默有梗'],replies:['可以啊！你想吃什麼？我們先對一下時間。','好呀，好久沒一起吃飯了！你週末哪個時段方便呢？','可以，我的胃已經先答應了，剩下時間要確認哈哈。']}
 };
 const reports={
- daily:{title:'日報',period:'示例 · 今天 18:00',complete:['行銷群｜明天 15:00 前交圖稿（陳經理）'],todo:['上線日改到 1/5','首頁照第二版做'],decision:['小美：週三前更新排程']},
- weekly:{title:'週報',period:'示例 · 最近 7 天',complete:null,todo:['活動檔期確定，1/5 上線','報價改用新版格式'],decision:['小林：補上測試結果','預算等主管確認']},
- monthly:{title:'月報',period:'示例 · 本月',complete:null,todo:['完成兩檔活動，下月一檔','客訴集中在出貨延遲'],decision:['出貨流程下月初再討論']}
+ daily:{title:'工作日報',period:'示例 · 今天',complete:['完成新版需求整理','確認測試結果'],todo:['待確認下週交付時間'],decision:['下次同步前更新待辦清單']},
+ weekly:{title:'工作週報',period:'示例 · 本週',complete:['完成客服流程盤點','整理兩個專案的需求方向'],todo:['追蹤開發版本驗收','確認下週工作分配'],decision:['週一確認各項交付里程碑']},
+ monthly:{title:'工作月報',period:'示例 · 本月',complete:['彙整專案需求與測試進度','完成本月重要決議紀錄'],todo:['追蹤未完成事項與阻礙','整理下月優先目標'],decision:['持續以每週報告檢查進度']}
 };
 let selectedTone=0,selectedReport='daily';
 const qs=s=>document.querySelector(s),qsa=s=>[...document.querySelectorAll(s)];
@@ -17,9 +17,9 @@ qs('#scenario').addEventListener('change',()=>{selectedTone=0;renderReply();});
 qs('#next-tone').addEventListener('click',()=>{selectedTone=(selectedTone+1)%3;renderReply();});
 async function copyText(text,status){let copied=false;try{await navigator.clipboard.writeText(text);copied=true}catch(e){const el=document.createElement('textarea');el.value=text;el.setAttribute('readonly','');el.style.position='fixed';el.style.left='-9999px';document.body.appendChild(el);el.select();try{copied=document.execCommand('copy');}catch(err){}el.remove();}status.textContent=copied?'已複製，可自行貼到聊天視窗。':'無法自動複製，請長按文字手動複製。';}
 qs('#copy-reply').addEventListener('click',()=>copyText(qs('#reply-output').textContent,qs('#copy-status')));
-function renderReport(){const r=reports[selectedReport];const el=qs('#report-output');el.replaceChildren();const heading=document.createElement('h4');heading.textContent=r.title;el.append(heading);const p=document.createElement('p');p.textContent=r.period;el.append(p);[['要你處理的',r.complete],['重點',r.todo],['待辦',r.decision]].filter(x=>x[1]).forEach(([label,items])=>{const title=document.createElement('strong');title.textContent=label;const ul=document.createElement('ul');items.forEach(item=>{const li=document.createElement('li');li.textContent=item;ul.append(li);});el.append(title,ul);});qs('#report-status').textContent='';qsa('[data-report]').forEach(b=>{const active=b.dataset.report===selectedReport;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}
+function renderReport(){const r=reports[selectedReport];const el=qs('#report-output');el.replaceChildren();const heading=document.createElement('h4');heading.textContent=r.title;el.append(heading);const p=document.createElement('p');p.textContent=r.period;el.append(p);[['完成事項',r.complete],['待處理事項',r.todo],['重要決議',r.decision]].forEach(([label,items])=>{const title=document.createElement('strong');title.textContent=label;const ul=document.createElement('ul');items.forEach(item=>{const li=document.createElement('li');li.textContent=item;ul.append(li);});el.append(title,ul);});qs('#report-status').textContent='';qsa('[data-report]').forEach(b=>{const active=b.dataset.report===selectedReport;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}
 qsa('[data-report]').forEach(b=>b.addEventListener('click',()=>{selectedReport=b.dataset.report;renderReport();}));
-qs('#copy-report').addEventListener('click',()=>{const r=reports[selectedReport];copyText([r.title,r.period,...(r.complete?['要你處理的',...r.complete]:[]),'重點',...r.todo,'待辦',...r.decision].join('\n'),qs('#report-status'));});
+qs('#copy-report').addEventListener('click',()=>{const r=reports[selectedReport];copyText([r.title,r.period,'完成事項',...r.complete,'待處理事項',...r.todo,'重要決議',...r.decision].join('\n'),qs('#report-status'));});
 function setDemo(name){qsa('[data-demo]').forEach(button=>{const active=button.dataset.demo===name;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));});qs('#demo-reply').hidden=name!=='reply';qs('#demo-report').hidden=name!=='report';}
 qsa('[data-demo]').forEach(b=>b.addEventListener('click',()=>setDemo(b.dataset.demo)));
 qsa('[data-demo-tab]').forEach(a=>a.addEventListener('click',()=>setDemo(a.dataset.demoTab)));
@@ -27,4 +27,4 @@ qs('#assistant-name').addEventListener('input',e=>{const n=e.target.value.trim()
 qsa('[data-avatar]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.avatar;qsa('[data-avatar]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});qs('.avatar-area').dataset.avatarStyle=v;qs('.tiny-avatar').dataset.avatarStyle=v;}));
 const dialog=qs('#join-dialog');qsa('[data-join]').forEach(b=>b.addEventListener('click',()=>dialog.showModal()));qs('.dialog-close').addEventListener('click',()=>dialog.close());qs('#dialog-demo').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 const menu=qs('.menu-toggle'),nav=qs('.nav');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'關閉選單':'開啟選單')});qsa('.nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','開啟選單')}));
-renderReply();renderReport();setDemo('report');
+renderReply();renderReport();
