@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>傳報告｜回回 HuiHui</title><link rel="icon" type="image/png" href="/assets/achong-ai.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf7ec;color:#1b2b25;font:17px/1.8 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{background:#102720;padding:18px 20px}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:720px;margin:auto;padding:36px 20px 64px}h1{font-size:32px;line-height:1.25;margin:0 0 6px}h2{font-size:20px;margin:34px 0 8px}p{margin:0 0 10px}ul{margin:0;padding-left:1.3em}li{margin:4px 0}
+.d{color:#5b6b64;font-size:15px}main a{color:#1c7a45}a:focus-visible{outline:3px solid #1c7a45;outline-offset:2px}
+
+main{max-width:560px;padding-top:24px}label{display:block;font-weight:700;margin-bottom:8px}textarea{width:100%;min-height:300px;font-family:inherit;font-size:17px;line-height:1.7;padding:14px;border:1px solid #8c9a93;border-radius:12px;background:#fff;color:inherit;resize:vertical}
+.go,button{display:block;width:100%;text-align:center;border:0;border-radius:12px;font-family:inherit;font-size:18px;font-weight:700;padding:16px;margin-top:12px;cursor:pointer;text-decoration:none}main .go{background:#1c7a45;color:#fff}button{background:#e6e1d0;color:#102720}
+textarea:focus-visible,button:focus-visible{outline:3px solid #1c7a45;outline-offset:2px}#m{font-weight:700}[hidden]{display:none!important}
+</style></head><body><header><a href="/">回回 HuiHui</a></header><main><p id="m" role="status">讀取中…</p>
+<div id="b" hidden><label for="t">可以先改再傳</label><textarea id="t"></textarea><a class="go" id="g" href="#">選聊天室傳送</a><button id="c" type="button">複製</button></div></main>
+<script>
+const $=i=>document.getElementById(i),k=location.hash.slice(1),T=$("t"),up=()=>$("g").href="https://line.me/R/share?text="+encodeURIComponent(T.value);
+(async()=>{try{if(!/^[0-9a-f]{40}$/.test(k))throw 0;const r=await fetch("https://jcqjuxdfauoogggvmvsb.supabase.co/functions/v1/huihui-line/share/"+k);if(!r.ok)throw 0;T.value=(await r.json()).text;up();$("m").hidden=true;$("b").hidden=false}catch{$("m").textContent="連結過期了。回 LINE 再按一次報告。"}})();
+T.oninput=up;$("c").onclick=async()=>{try{await navigator.clipboard.writeText(T.value);$("c").textContent="已複製"}catch{T.select();$("c").textContent="已選取，按複製"}setTimeout(()=>$("c").textContent="複製",2000)};
+</script></body></html>
