@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>接官方帳號｜回回 HuiHui</title><link rel="icon" type="image/png" href="/assets/achong-ai.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf7ec;color:#1b2b25;font:17px/1.8 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{background:#102720;padding:18px 20px}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:720px;margin:auto;padding:36px 20px 64px}h1{font-size:32px;line-height:1.25;margin:0 0 6px}h2{font-size:20px;margin:34px 0 8px}p{margin:0 0 10px}ul{margin:0;padding-left:1.3em}li{margin:4px 0}
+.d{color:#5b6b64;font-size:15px}main a{color:#1c7a45}a:focus-visible{outline:3px solid #1c7a45;outline-offset:2px}
+
+main{max-width:520px}label{display:block;font-weight:700;margin:20px 0 4px}input{width:100%;font:16px/1.4 ui-monospace,Menlo,monospace;padding:13px;border:1px solid #8c9a93;border-radius:10px;background:#fff;color:inherit}
+input:focus-visible,button:focus-visible{outline:3px solid #1c7a45;outline-offset:2px}.d a{color:#1c7a45}
+.c{display:flex;gap:10px;font-weight:400;margin:22px 0}.c input{width:22px;height:22px;flex:none;margin:4px 0 0}
+button{width:100%;font-family:inherit;font-size:17px;font-weight:700;padding:17px;border:0;border-radius:12px;background:#1c7a45;color:#fff;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+#m{margin:16px 0 0;font-weight:700}#m.e{color:#b3261e}[hidden]{display:none!important}
+</style></head><body><header><a href="/">回回 HuiHui</a></header><main><h1>接官方帳號</h1>
+<form id="f"><p class="d">到 <a href="https://developers.line.biz/console/" target="_blank" rel="noopener">LINE Developers</a> 開你的 channel，複製下面兩個值。</p>
+<label for="s">Channel secret</label><input id="s" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="sd"><p class="d" id="sd">Basic settings 分頁</p>
+<label for="a">Channel access token</label><input id="a" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="ad"><p class="d" id="ad">Messaging API 分頁最下面，按 Issue</p>
+<label class="c"><input id="k" type="checkbox" required><span>我會告知客人訊息由 AI 協助處理，並同意<a href="/terms/">服務條款</a>與<a href="/privacy/">隱私權政策</a>。</span></label>
+<button id="b">接上</button></form><p id="m" role="status" aria-live="polite"></p></main>
+<script>
+const $=i=>document.getElementById(i),t=location.hash.slice(1);let rep=false;
+history.replaceState(null,"",location.pathname);
+const say=(s,e)=>{$("m").textContent=s;$("m").className=e?"e":""};
+if(!/^[0-9a-f]{48}$/.test(t)){$("f").hidden=true;say("連結無效。回 LINE 輸入「接官方帳號」重新取得。",1)}
+const E={secret:"Channel secret 不對。",access:"Access token 不對，或已失效。",expired:"連結過期。回 LINE 輸入「接官方帳號」重新取得。",self:"這是回回自己的帳號，請用你的商家帳號。",taken:"這個官方帳號已經接在別人那裡。"};
+$("f").onsubmit=async e=>{e.preventDefault();$("b").disabled=true;say("連線中…");
+try{const r=await fetch("https://jcqjuxdfauoogggvmvsb.supabase.co/functions/v1/huihui-line/connect",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:t,secret:$("s").value,access:$("a").value,replace:rep})}),j=await r.json();
+if(r.ok){$("f").reset();$("f").hidden=true;say(j.active?`接上「${j.name}」了。用另一個 LINE 傳訊息測試。`:`接上「${j.name}」了。還差一步：到 LINE Developers 的 Messaging API 分頁，打開 Use webhook。`);return}
+if(j.error==="replace"){rep=true;$("b").textContent="確定取代";say(`這個帳號已接在 ${j.host}，取代後那邊會收不到訊息。`,1)}else{say(E[j.error]||"沒接上，再試一次。",1);if(j.error==="expired")$("f").hidden=true}}
+catch{say("沒接上，檢查網路後再試一次。",1)}$("b").disabled=false};
+</script></body></html>
