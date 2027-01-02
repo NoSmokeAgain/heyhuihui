@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>回回 QA 測試</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#faf7f2;color:#2b1d17;font:16px/1.6 system-ui,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:24px;margin:0 0 4px}p{margin:0 0 20px;color:#6b5a50}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #cdbfb4;border-radius:10px;padding:10px 12px}
+textarea{min-height:220px;resize:vertical}#format{min-height:110px}
+.row{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+button{font:inherit;font-weight:700;margin:20px 0 0;padding:12px 24px;border:0;border-radius:10px;background:#b8300f;color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #1c7a45;outline-offset:2px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #e3d9cf;border-radius:10px;padding:16px;font-size:14px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>回回 QA 測試</h1>
+<p>只放虛構內容。不連正式用戶資料，不會發訊息。</p>
+<form id="f">
+<label for="code">測試碼</label><input id="code" autocomplete="off" required>
+<div class="row">
+<div><label for="pick">題目</label><select id="pick"></select></div>
+<div><label for="me">收件人／本人</label><input id="me" placeholder="Ellis"></div>
+<div><label for="nick">別名（可不填）</label><input id="nick" placeholder="柯哥"></div>
+</div>
+<div id="own">
+<label for="text">對話，每行「09:00 名字：內容」</label><textarea id="text"></textarea>
+<div id="fm" hidden><label for="format">公司格式（可不填）</label><textarea id="format"></textarea></div>
+</div>
+<button id="go">跑一次</button>
+</form>
+<pre id="out" aria-live="polite" hidden></pre>
+</main>
+<script>
+const $=i=>document.getElementById(i),API="https://jcqjuxdfauoogggvmvsb.supabase.co/functions/v1/huihui-qa";
+const opts=[["group","自己出題：群組重點"],["daily","自己出題：員工日報"],..."ABCDEFGHIJKLM".split("").map(k=>[k,k+"｜群組版"]),...["D1","D2","D3"].map(k=>[k,k+"｜員工日報"]),...["F1","F2","F3"].map(k=>[k,k+"｜公司格式"])];
+for(const[v,t]of opts)$("pick").add(new Option(t,v));
+const own=()=>["group","daily"].includes($("pick").value);
+$("pick").onchange=()=>{$("own").hidden=!own();$("fm").hidden=$("pick").value!=="daily";$("me").disabled=$("nick").disabled=!own();};
+const c=new URLSearchParams(location.hash.slice(1)).get("code");if(c)$("code").value=c;
+$("f").onsubmit=async e=>{e.preventDefault();const b=$("go"),o=$("out"),p=$("pick").value,code=$("code").value.trim();
+ b.disabled=true;o.hidden=false;o.textContent="執行中…";
+ try{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(own()?{code,type:p,me:$("me").value,nick:$("nick").value,text:$("text").value,format:$("format").value}:{code,case:p})});o.textContent=await r.text();}
+ catch{o.textContent="連不上，再試一次。";}
+ b.disabled=false;};
+</script>
+</body>
+</html>
