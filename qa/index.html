@@ -19,7 +19,14 @@ button{font:inherit;font-weight:700;margin:20px 0 0;padding:12px 24px;border:0;b
 button:disabled{opacity:.5}
 :focus-visible{outline:3px solid #1c7a45;outline-offset:2px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #e3d9cf;border-radius:10px;padding:16px;font-size:14px}
-[hidden]{display:none}
+.res{background:#fff;border:1px solid #cdbfb4;border-radius:10px;padding:16px;margin:24px 0 12px}
+.res h2{font-size:16px;margin:16px 0 4px}.res h2:first-of-type{margin-top:0}.res ul{margin:0;padding-left:20px}.res li{overflow-wrap:anywhere}
+.res pre{border:0;padding:0;margin:0;font:inherit}
+#sum{font-size:14px;color:#5a4a41;margin:0 0 12px}
+#copy{background:#fff;color:#2b1d17;border:1px solid #8a7568;margin:0 0 12px;padding:8px 16px}
+details summary{cursor:pointer;padding:8px 0}
+#err{background:#fff;border:1px solid #b8300f;border-radius:10px;padding:12px 16px;margin:24px 0;color:#8f240a}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -27,7 +34,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid
 <h1>回回 QA 測試</h1>
 <p>只放虛構內容。不連正式用戶資料，不會發訊息。</p>
 <form id="f">
-<label for="code">測試碼</label><input id="code" autocomplete="off" required>
+<label for="code">測試碼</label><input id="code" type="password" autocomplete="off" required>
 <div class="row">
 <div><label for="pick">題目</label><select id="pick"></select></div>
 <div><label for="me">收件人／本人</label><input id="me" placeholder="Ellis"></div>
@@ -39,20 +46,33 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid
 </div>
 <button id="go">跑一次</button>
 </form>
-<pre id="out" aria-live="polite" hidden></pre>
+<div aria-live="polite"><p id="err" hidden></p>
+<section id="done" hidden><div class="res" id="res"></div><p id="sum"></p><button type="button" id="copy">複製結果</button>
+<details><summary>原始資料</summary><pre id="raw"></pre></details></section></div>
 </main>
 <script>
 const $=i=>document.getElementById(i),API="https://jcqjuxdfauoogggvmvsb.supabase.co/functions/v1/huihui-qa";
-const opts=[["group","自己出題：群組重點"],["daily","自己出題：員工日報"],..."ABCDEFGHIJKLM".split("").map(k=>[k,k+"｜群組版"]),...["D1","D2","D3"].map(k=>[k,k+"｜員工日報"]),...["F1","F2","F3"].map(k=>[k,k+"｜公司格式"])];
+const opts=[["group","自己出題：群組重點"],["daily","自己出題：員工日報"],..."ABDFGHIJM".split("").map(k=>[k,k+"｜群組版"]),...["D1","D2","D3"].map(k=>[k,k+"｜員工日報"]),...["F1","F2","F3"].map(k=>[k,k+"｜公司格式"])];
 for(const[v,t]of opts)$("pick").add(new Option(t,v));
 const own=()=>["group","daily"].includes($("pick").value);
 $("pick").onchange=()=>{$("own").hidden=!own();$("fm").hidden=$("pick").value!=="daily";$("me").disabled=$("nick").disabled=!own();};
 const c=new URLSearchParams(location.hash.slice(1)).get("code");if(c)$("code").value=c;
-$("f").onsubmit=async e=>{e.preventDefault();const b=$("go"),o=$("out"),p=$("pick").value,code=$("code").value.trim();
- b.disabled=true;o.hidden=false;o.textContent="執行中…";
- try{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(own()?{code,type:p,me:$("me").value,nick:$("nick").value,text:$("text").value,format:$("format").value}:{code,case:p})});o.textContent=await r.text();}
- catch{o.textContent="連不上，再試一次。";}
- b.disabled=false;};
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e;};
+let plain="";
+function show(j){const box=$("res"),o=j.output;box.replaceChildren();
+ if(typeof o.report==="string"){box.append(el("pre",o.report));plain=o.report;}
+ else{plain="";for(const k of["你要處理","群組重點","其他人的事","沒有人負責或回答"]){const v=o[k]||[],u=el("ul","");(v.length?v:["無"]).forEach(x=>u.append(el("li",x)));box.append(el("h2",k),u);plain+=k+"\n"+(v.length?v:["無"]).map(x=>"・"+x).join("\n")+"\n\n";}}
+ $("sum").textContent=`${j.version}・${(j.ms/1000).toFixed(1)} 秒・${j.tok_in+j.tok_out} token・US$${j.cost_usd.toFixed(5)}`;
+ $("raw").textContent=JSON.stringify(j,null,2);$("done").hidden=false;}
+$("copy").onclick=async()=>{const b=$("copy");try{await navigator.clipboard.writeText(plain.trim());b.textContent="已複製";}catch{b.textContent="複製失敗，請手動選取";}setTimeout(()=>b.textContent="複製結果",1500);};
+$("f").onsubmit=async e=>{e.preventDefault();const b=$("go"),p=$("pick").value,code=$("code").value.trim();
+ const fail=t=>{$("err").textContent=t;$("err").hidden=false;};
+ b.disabled=true;b.textContent="執行中…";$("err").hidden=$("done").hidden=true;
+ try{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(own()?{code,type:p,me:$("me").value,nick:$("nick").value,text:$("text").value,format:$("format").value}:{code,case:p})}),t=await r.text();
+  let j;try{j=JSON.parse(t);}catch{}
+  if(j?.output&&!j.output.error)show(j);else fail(j?.output?.error?"這次沒跑成功，再試一次。":j?.error||(r.status===403||r.status===401?"測試碼不對。":t.slice(0,200)||"沒有回應，再試一次。"));}
+ catch{fail("連不上，再試一次。");}
+ b.disabled=false;b.textContent="跑一次";};
 </script>
 </body>
 </html>
